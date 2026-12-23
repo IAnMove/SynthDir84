@@ -1,0 +1,190 @@
+# Español de SynthDir84.
+#
+# Para traducir el programa a otro idioma:
+#   1. Copia lang/en.txt con el código del tuyo: lang/fr.txt, lang/pt-BR.txt...
+#   2. Traduce lo que hay a la derecha de cada "=". Lo de la izquierda no se toca.
+#   3. Pruébalo sin compilar nada:  synthdir84 --lang lang/fr.txt
+#      Si falta algo o no cabe, lo dice en la terminal.
+#   Al compilar, los archivos de esta carpeta se incluyen solos.
+#
+# {n}, {nombre}... los rellena el programa: déjalos tal cual, en el orden que pidas.
+# "uno | varios": singular y plural. Si tu idioma no distingue, pon uno solo.
+# La letra del programa es latina: sin cirílico, griego ni ideogramas.
+
+# --- Avisos ---
+aviso.ya_dentro = YA ESTÁS DENTRO DE ESTE DIRECTORIO
+aviso.palabra_magica = ¡AH, AH, AH! NO HAS DICHO LA PALABRA MÁGICA
+aviso.enlace_roto = SEÑAL PERDIDA: EL ENLACE NO LLEVA A NINGUNA PARTE
+aviso.especial = DISPOSITIVO DEL SISTEMA: MEJOR NO TOCAR
+aviso.no_mas_cintas = NO HAY MÁS CINTAS EN ESTE EDIFICIO
+aviso.musica_si = MÚSICA: SÍ
+aviso.musica_no = MÚSICA: NO
+aviso.sonido_si = SONIDO: SÍ
+aviso.sonido_no = SONIDO: NO
+aviso.raton_cogido = RATÓN COGIDO: MUÉVELO PARA MIRAR, ESC LO SUELTA
+aviso.raton_suelto = RATÓN SUELTO: PINCHA EN LA CIUDAD PARA COGERLO
+aviso.volumen = VOLUMEN {barras}
+aviso.otra_pieza = OTRA CINTA EN EL WALKMAN
+aviso.abro_fuera = {motivo}: LO ABRO FUERA
+aviso.no_se_pudo = NO SE PUDO ABRIR: {motivo}
+aviso.descargando = DESCARGANDO {nombre} AL MUNDO REAL
+aviso.es_la_raiz = NO HAY NADA POR ENCIMA: ESTO ES LA RAÍZ
+aviso.denegado = ACCESO DENEGADO: {nombre} ({motivo})
+aviso.megalopolis = MEGALÓPOLIS: SOLO SE MUESTRA UNA PARTE. USA LA BÚSQUEDA
+aviso.ya_no_esta = SEÑAL PERDIDA: YA NO ESTÁ AHÍ
+aviso.localizado = OBJETIVO LOCALIZADO: {nombre}
+aviso.aun_rastreando = AÚN RASTREANDO: PRUEBA EN UN MOMENTO
+aviso.sin_senal = NINGUNA SEÑAL CON ESE NOMBRE
+aviso.ocultos_si = ARCHIVOS OCULTOS: VISIBLES
+aviso.ocultos_no = ARCHIVOS OCULTOS: INVISIBLES
+aviso.paleta = PALETA {nombre}
+
+# --- Motivos por los que algo no se puede ver dentro ---
+fallo.ffmpeg = FALTA FFMPEG
+fallo.no_se_lee = NO SE DEJA LEER
+fallo.fotograma = FOTOGRAMA IMPOSIBLE
+fallo.formato = FORMATO DESCONOCIDO
+
+# --- Paletas ---
+paleta.gibson = GIBSON
+paleta.miami = MIAMI
+paleta.fosforo = FÓSFORO
+paleta.ambar = ÁMBAR
+
+# --- Botones ---
+boton.volver = VOLVER
+boton.volver_a = VOLVER A {nombre}
+boton.pausa = ESPACIO PAUSA
+boton.seguir = ESPACIO SEGUIR
+boton.repetir = ESPACIO REPETIR
+boton.anterior = ANTERIOR
+boton.siguiente = SIGUIENTE
+boton.sonido_si = M SONIDO SÍ
+boton.sonido_no = M SONIDO NO
+boton.fuera = O ABRIR FUERA
+
+# --- Acabados de la pantalla gigante y visualizadores de música ---
+acabado.vhs = VHS
+acabado.ocho_bits = 8 BITS
+acabado.limpio = LIMPIO
+visual.barras = BARRAS
+visual.onda = ONDA
+visual.estrellas = ESTRELLAS
+
+# --- Letreros del vídeo ---
+video.rebobinando = REBOBINANDO
+video.avance = AVANCE
+video.buscando = BUSCANDO SEÑAL
+video.foto = FOTO
+video.fin = FIN DE LA CINTA
+video.pausa = PAUSA
+video.play = PLAY
+
+# --- Tipos de archivo (13 letras como mucho) ---
+clase.carpeta = DIRECTORIO
+clase.texto = DOCUMENTO
+clase.codigo = CÓDIGO FUENTE
+clase.imagen = IMAGEN
+clase.audio = AUDIO
+clase.video = VÍDEO
+clase.comprimido = COMPRIMIDO
+clase.ejecutable = EJECUTABLE
+clase.datos = DATOS
+clase.otro = DESCONOCIDO
+clase.enlace = ENLACE
+clase.roto = ENLACE ROTO
+clase.especial = DISPOSITIVO
+
+# --- Ficha de lo elegido ---
+ficha.tamano = TAMAÑO
+ficha.tocado = TOCADO
+ficha.apunta = APUNTA
+ficha.leyendo = LEYENDO...
+ficha.denegado = ACCESO DENEGADO
+ficha.aqui = ESTÁS AQUÍ
+ficha.enlace_dir = ENLACE A DIRECTORIO
+ficha.antiguo = ¿ANTES DE LOS 70?
+# %d día, %m mes, %Y año, %H hora, %M minutos
+ficha.fecha = %d/%m/%Y %H:%M
+
+# --- Qué hace Enter (38 letras como mucho) ---
+accion.entrar = [ENTER] ENTRAR
+accion.abrir = [ENTER] ABRIR
+accion.ver = [ENTER] VER   [DOBLE CLIC] FUERA
+accion.escuchar = [ENTER] ESCUCHAR   [DOBLE CLIC] FUERA
+
+# --- Cantidades: uno | varios ---
+cuantos.edificios = {n} EDIFICIO | {n} EDIFICIOS
+cuantos.archivos = {n} ARCHIVO | {n} ARCHIVOS
+cuantos.elementos = {n} ELEMENTO | {n} ELEMENTOS
+cuantos.coincidencias = {n} COINCIDENCIA DE {total} | {n} COINCIDENCIAS DE {total}
+cuantos.senales = {n} SEÑAL BAJO {nombre} | {n} SEÑALES BAJO {nombre}
+
+# --- Resto de la pantalla ---
+mundo.mi_pc = MI PC
+mundo.nivel = NIVEL {n}
+mundo.ocultos = OCULTOS A LA VISTA
+mundo.accediendo = ACCEDIENDO...
+mundo.sectores = {n} / {total} SECTORES
+mundo.piloto = PILOTO AUTOMÁTICO
+mundo.rastreando = RASTREANDO...
+mundo.rastreado = RASTREO COMPLETO
+# 118 letras como mucho
+mundo.pie_mirilla = CLIC VOLAR/ENTRAR   CLIC DCHO VOLVER   WASD PILOTAR   TAB BUSCAR   M SONIDO   F1 AYUDA   ESC SOLTAR RATÓN
+mundo.pie_suelto = CLIC COGER RATÓN   ENTER ENTRAR/VER   RETROCESO VOLVER   TAB BUSCAR   WASD PILOTAR   M SONIDO   F1 AYUDA
+mundo.pie_libre = CLIC VOLAR   ENTER ENTRAR/VER   RETROCESO VOLVER   TAB BUSCAR   WASD PILOTAR   M SONIDO   F1 AYUDA
+
+# --- Arranque (45 letras como mucho) ---
+arranque.bios = SYNTHDIR84  BIOS v1.984   640K LIBRES
+arranque.marcando = MARCANDO 555-0690 ............ CARRIER 2400
+arranque.modem = PIIII-KRRRRSSSH-BONG-BONG ..... OK
+arranque.cortafuegos = SALTANDO CORTAFUEGOS .......... OK
+arranque.ciberespacio = RENDERIZANDO CIBERESPACIO ..... OK
+arranque.unix = ES UN SISTEMA UNIX. ¡ESTO ME LO SÉ!
+arranque.windows = ESTO ES WINDOWS. QUE NADIE TOQUE NADA.
+
+# --- Ayuda de F1: tecla | qué hace ---
+ayuda.titulo = MANUAL DEL HACKER
+ayuda.clic = CLIC | VOLAR HASTA LO QUE MARCA LA MIRILLA
+ayuda.enter = OTRO CLIC / ENTER | ENTRAR O ABRIR (FOTO, VÍDEO Y MÚSICA, AQUÍ)
+ayuda.doble = DOBLE CLIC | ABRIR EL ARCHIVO FUERA, CON SU PROGRAMA
+ayuda.retroceso = CLIC DCHO / RETROCESO | SUBIR: TE TRAGA EL AGUJERO NEGRO
+ayuda.buscar = TAB / CTRL+F | BUSCAR Y VOLAR HASTA EL RESULTADO
+ayuda.flechas = FLECHAS | VENTANA O EDIFICIO DE AL LADO
+ayuda.wasd = W A S D  Q E | PILOTAR A MANO (MAYÚS: TURBO)
+ayuda.raton = RATÓN | MIRAR ALREDEDOR     RUEDA: EMPUJÓN
+ayuda.esc = ESC | SOLTAR EL RATÓN (UN CLIC LO VUELVE A COGER)
+ayuda.r = R | VISTA PANORÁMICA
+ayuda.h = H | ARCHIVOS OCULTOS
+ayuda.tc = T / C | CAMBIAR PALETA / TUBO CRT
+ayuda.m = M / MAYÚS+M | QUITAR TODO EL SONIDO / SOLO LA MÚSICA
+ayuda.n = N / + - | OTRA PIEZA / VOLUMEN
+ayuda.o = O | ABRIR EN EL EXPLORADOR NORMAL (COBARDE)
+ayuda.f5 = F5 / F11 | RECARGAR / PANTALLA COMPLETA
+ayuda.salir = CTRL+Q | DESCONECTAR
+
+# --- Terminal ---
+uso.titulo = tus archivos, como los imaginaba el cine de los 90
+uso.forma = [RUTA] [opciones]
+uso.fin = Dentro, F1 muestra los controles.
+uso.tema = 0 Gibson, 1 Miami, 2 fósforo verde, 3 ámbar
+uso.lang = idioma: {lista}, o un archivo .txt (el del sistema)
+uso.intro = directo al grano
+uso.crt = sin efecto de tubo
+uso.anonimo = tu nombre de usuario sale como un alias al azar
+uso.volumen = de 0 a 100 (50)
+uso.musica = sin banda sonora (Mayús+M la enciende y la apaga)
+uso.sonido = ni música ni nada
+uso.raton = no coger el ratón: mirar arrastrando
+uso.ventana = tamaño inicial (1280x720)
+uso.guion = manejo automático para pruebas (ver src/guion.rs)
+uso.ayuda = esto
+error.falta_valor = falta el valor de {opcion}
+error.numero = {opcion} quiere un número
+error.ventana = {opcion} quiere algo como 1280x720
+error.opcion = no conozco la opción {opcion}
+error.idioma = no conozco el idioma {idioma}. Hay: {lista}. También vale un archivo .txt
+error.sin_sonido = sin sonido ({motivo})
+error.sin_salida = no hay salida de audio
+error.formato_audio = formato de audio desconocido: {formato}
+uso.alias = Modo anónimo: hoy te llamas {nombre}

@@ -1,0 +1,190 @@
+# English for SynthDir84.
+#
+# To translate the program into another language:
+#   1. Copy this file using your language code: lang/fr.txt, lang/pt-BR.txt...
+#   2. Translate what is to the right of each "=". Leave the left side alone.
+#   3. Try it without compiling anything:  synthdir84 --lang lang/fr.txt
+#      If something is missing or does not fit, the terminal tells you.
+#   Every file in this folder is included automatically when compiling.
+#
+# {n}, {nombre}... are filled in by the program: keep them as they are, in any order.
+# "one | many": singular and plural. If your language has no plural, write just one.
+# The program's font is Latin only: no Cyrillic, Greek or ideograms.
+
+# --- Notices ---
+aviso.ya_dentro = YOU ARE ALREADY INSIDE THIS DIRECTORY
+aviso.palabra_magica = AH AH AH! YOU DIDN'T SAY THE MAGIC WORD
+aviso.enlace_roto = SIGNAL LOST: THIS LINK LEADS NOWHERE
+aviso.especial = SYSTEM DEVICE: BETTER NOT TOUCH IT
+aviso.no_mas_cintas = NO MORE TAPES IN THIS BUILDING
+aviso.musica_si = MUSIC: ON
+aviso.musica_no = MUSIC: OFF
+aviso.sonido_si = SOUND: ON
+aviso.sonido_no = SOUND: OFF
+aviso.raton_cogido = MOUSE CAPTURED: MOVE IT TO LOOK, ESC RELEASES IT
+aviso.raton_suelto = MOUSE RELEASED: CLICK ON THE CITY TO CAPTURE IT
+aviso.volumen = VOLUME {barras}
+aviso.otra_pieza = NEW TAPE IN THE WALKMAN
+aviso.abro_fuera = {motivo}: OPENING IT OUTSIDE
+aviso.no_se_pudo = COULD NOT OPEN IT: {motivo}
+aviso.descargando = DOWNLOADING {nombre} TO THE REAL WORLD
+aviso.es_la_raiz = NOTHING ABOVE: THIS IS THE ROOT
+aviso.denegado = ACCESS DENIED: {nombre} ({motivo})
+aviso.megalopolis = MEGACITY: ONLY PART OF IT IS SHOWN. USE THE SEARCH
+aviso.ya_no_esta = SIGNAL LOST: IT IS NO LONGER THERE
+aviso.localizado = TARGET ACQUIRED: {nombre}
+aviso.aun_rastreando = STILL SCANNING: TRY AGAIN IN A MOMENT
+aviso.sin_senal = NO SIGNAL WITH THAT NAME
+aviso.ocultos_si = HIDDEN FILES: VISIBLE
+aviso.ocultos_no = HIDDEN FILES: INVISIBLE
+aviso.paleta = PALETTE {nombre}
+
+# --- Reasons why something cannot be shown inside ---
+fallo.ffmpeg = FFMPEG IS MISSING
+fallo.no_se_lee = UNREADABLE
+fallo.fotograma = IMPOSSIBLE FRAME
+fallo.formato = UNKNOWN FORMAT
+
+# --- Palettes ---
+paleta.gibson = GIBSON
+paleta.miami = MIAMI
+paleta.fosforo = PHOSPHOR
+paleta.ambar = AMBER
+
+# --- Buttons ---
+boton.volver = BACK
+boton.volver_a = BACK TO {nombre}
+boton.pausa = SPACE PAUSE
+boton.seguir = SPACE RESUME
+boton.repetir = SPACE REPLAY
+boton.anterior = PREVIOUS
+boton.siguiente = NEXT
+boton.sonido_si = M SOUND ON
+boton.sonido_no = M SOUND OFF
+boton.fuera = O OPEN OUTSIDE
+
+# --- Giant screen finishes and music visualizers ---
+acabado.vhs = VHS
+acabado.ocho_bits = 8 BIT
+acabado.limpio = CLEAN
+visual.barras = BARS
+visual.onda = WAVE
+visual.estrellas = STARS
+
+# --- Video labels ---
+video.rebobinando = REWIND
+video.avance = FAST FORWARD
+video.buscando = SEARCHING FOR SIGNAL
+video.foto = PHOTO
+video.fin = END OF TAPE
+video.pausa = PAUSE
+video.play = PLAY
+
+# --- File types (13 letters at most) ---
+clase.carpeta = DIRECTORY
+clase.texto = DOCUMENT
+clase.codigo = SOURCE CODE
+clase.imagen = IMAGE
+clase.audio = AUDIO
+clase.video = VIDEO
+clase.comprimido = ARCHIVE
+clase.ejecutable = EXECUTABLE
+clase.datos = DATA
+clase.otro = UNKNOWN
+clase.enlace = LINK
+clase.roto = BROKEN LINK
+clase.especial = DEVICE
+
+# --- Card of the selected item ---
+ficha.tamano = SIZE
+ficha.tocado = MODIFIED
+ficha.apunta = TARGET
+ficha.leyendo = READING...
+ficha.denegado = ACCESS DENIED
+ficha.aqui = YOU ARE HERE
+ficha.enlace_dir = LINK TO DIRECTORY
+ficha.antiguo = BEFORE THE 70S?
+# %d day, %m month, %Y year, %H hour, %M minutes
+ficha.fecha = %Y-%m-%d %H:%M
+
+# --- What Enter does (38 letters at most) ---
+accion.entrar = [ENTER] GO IN
+accion.abrir = [ENTER] OPEN
+accion.ver = [ENTER] VIEW   [DOUBLE CLICK] OUTSIDE
+accion.escuchar = [ENTER] PLAY   [DOUBLE CLICK] OUTSIDE
+
+# --- Amounts: one | many ---
+cuantos.edificios = {n} BUILDING | {n} BUILDINGS
+cuantos.archivos = {n} FILE | {n} FILES
+cuantos.elementos = {n} ITEM | {n} ITEMS
+cuantos.coincidencias = {n} MATCH OUT OF {total} | {n} MATCHES OUT OF {total}
+cuantos.senales = {n} SIGNAL UNDER {nombre} | {n} SIGNALS UNDER {nombre}
+
+# --- Rest of the screen ---
+mundo.mi_pc = MY PC
+mundo.nivel = LEVEL {n}
+mundo.ocultos = HIDDEN FILES IN SIGHT
+mundo.accediendo = ACCESSING...
+mundo.sectores = {n} / {total} SECTORS
+mundo.piloto = AUTOPILOT
+mundo.rastreando = SCANNING...
+mundo.rastreado = SCAN COMPLETE
+# 118 letters at most
+mundo.pie_mirilla = CLICK FLY/GO IN   RIGHT CLICK GO BACK   WASD PILOT   TAB SEARCH   M SOUND   F1 HELP   ESC RELEASE MOUSE
+mundo.pie_suelto = CLICK CAPTURE MOUSE   ENTER GO IN/VIEW   BACKSPACE GO BACK   TAB SEARCH   WASD PILOT   M SOUND   F1 HELP
+mundo.pie_libre = CLICK FLY   ENTER GO IN/VIEW   BACKSPACE GO BACK   TAB SEARCH   WASD PILOT   M SOUND   F1 HELP
+
+# --- Boot sequence (45 letters at most) ---
+arranque.bios = SYNTHDIR84  BIOS v1.984   640K FREE
+arranque.marcando = DIALING 555-0690 ............. CARRIER 2400
+arranque.modem = SKREEE-KRRRRSSSH-BONG-BONG .... OK
+arranque.cortafuegos = BYPASSING FIREWALL ............ OK
+arranque.ciberespacio = RENDERING CYBERSPACE .......... OK
+arranque.unix = IT'S A UNIX SYSTEM. I KNOW THIS!
+arranque.windows = THIS IS WINDOWS. NOBODY TOUCH ANYTHING.
+
+# --- F1 help: key | what it does ---
+ayuda.titulo = HACKER'S MANUAL
+ayuda.clic = CLICK | FLY TO WHATEVER THE CROSSHAIR IS ON
+ayuda.enter = CLICK AGAIN / ENTER | GO IN OR OPEN (PHOTO, VIDEO AND MUSIC, HERE)
+ayuda.doble = DOUBLE CLICK | OPEN THE FILE OUTSIDE, IN ITS OWN PROGRAM
+ayuda.retroceso = RIGHT CLICK / BACKSPACE | GO UP: THE BLACK HOLE EATS YOU
+ayuda.buscar = TAB / CTRL+F | SEARCH AND FLY TO THE RESULT
+ayuda.flechas = ARROWS | NEXT WINDOW OR BUILDING
+ayuda.wasd = W A S D  Q E | FLY BY HAND (SHIFT: TURBO)
+ayuda.raton = MOUSE | LOOK AROUND     WHEEL: PUSH
+ayuda.esc = ESC | RELEASE THE MOUSE (A CLICK CAPTURES IT AGAIN)
+ayuda.r = R | PANORAMIC VIEW
+ayuda.h = H | HIDDEN FILES
+ayuda.tc = T / C | CHANGE PALETTE / CRT TUBE
+ayuda.m = M / SHIFT+M | ALL SOUND OFF / JUST THE MUSIC
+ayuda.n = N / + - | NEW TUNE / VOLUME
+ayuda.o = O | OPEN IN THE NORMAL FILE MANAGER (COWARD)
+ayuda.f5 = F5 / F11 | RELOAD / FULL SCREEN
+ayuda.salir = CTRL+Q | DISCONNECT
+
+# --- Terminal ---
+uso.titulo = your files, the way 90s movies imagined them
+uso.forma = [PATH] [options]
+uso.fin = Once inside, F1 shows the controls.
+uso.tema = 0 Gibson, 1 Miami, 2 green phosphor, 3 amber
+uso.lang = language: {lista}, or a .txt file (the system's)
+uso.intro = straight to the point
+uso.crt = no CRT tube effect
+uso.anonimo = your username is shown as a random alias
+uso.volumen = from 0 to 100 (50)
+uso.musica = no soundtrack (Shift+M turns it on and off)
+uso.sonido = no music, no anything
+uso.raton = do not capture the mouse: drag to look
+uso.ventana = initial size (1280x720)
+uso.guion = automatic driving for tests (see src/guion.rs)
+uso.ayuda = this
+error.falta_valor = {opcion} needs a value
+error.numero = {opcion} needs a number
+error.ventana = {opcion} needs something like 1280x720
+error.opcion = unknown option {opcion}
+error.idioma = unknown language {idioma}. Available: {lista}. A .txt file works too
+error.sin_sonido = no sound ({motivo})
+error.sin_salida = there is no audio output
+error.formato_audio = unknown audio format: {formato}
+uso.alias = Anonymous mode: today your name is {nombre}
