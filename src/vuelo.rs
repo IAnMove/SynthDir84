@@ -132,8 +132,9 @@ fn dijkstra(plano: &Plano, s: &Acceso, g: &Acceso) -> Vec<(i32, i32)> {
     let (k, r) = (plano.k, plano.r);
     let dentro = |i: i32| i >= -k && i < k;
 
-    let mut mejor: HashMap<((i32, i32), usize), i64> = HashMap::new();
-    let mut previo: HashMap<((i32, i32), usize), ((i32, i32), usize)> = HashMap::new();
+    type Paso = ((i32, i32), usize); // cruce y dirección de llegada
+    let mut mejor: HashMap<Paso, i64> = HashMap::new();
+    let mut previo: HashMap<Paso, Paso> = HashMap::new();
     let mut cola = BinaryHeap::new();
     for &c in &s.cruces {
         let d = cruce(c) - s.punto;
@@ -147,7 +148,7 @@ fn dijkstra(plano: &Plano, s: &Acceso, g: &Acceso) -> Vec<(i32, i32)> {
             cola.push(Reverse((coste0, c, dir)));
         }
     }
-    let mut final_: Option<(i64, ((i32, i32), usize))> = None;
+    let mut final_: Option<(i64, Paso)> = None;
     while let Some(Reverse((v, c, dir))) = cola.pop() {
         if final_.is_some_and(|(f, _)| v >= f) {
             break;

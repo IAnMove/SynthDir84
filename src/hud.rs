@@ -68,12 +68,16 @@ pub fn botones(a: &App) -> Vec<(Boton, Rect, String)> {
     }
     fila.push((Boton::Fuera, tr("boton.fuera").into()));
     let hueco = 10.0;
-    let total: f32 = fila.iter().map(|(_, s)| ancho(s, 24.0) + 24.0 + hueco).sum::<f32>() - hueco;
-    let mut x = (w - total) * 0.5;
-    for (b, s) in fila {
-        let bw = ancho(&s, 24.0) + 24.0;
-        v.push((b, Rect::new(x, h - 36.0, bw, 30.0), s));
-        x += bw + hueco;
+    let columnas = if w < ANCHO_MANDOS { fila.len().div_ceil(2) } else { fila.len() };
+    for (i, grupo) in fila.chunks(columnas).enumerate() {
+        let total = grupo.iter().map(|(_, s)| ancho(s, 24.0) + 24.0 + hueco).sum::<f32>() - hueco;
+        let mut x = (w - total) * 0.5;
+        let y = base_mandos(w, h) - 36.0 + i as f32 * 36.0;
+        for (b, s) in grupo {
+            let bw = ancho(s, 24.0) + 24.0;
+            v.push((*b, Rect::new(x, y, bw, 30.0), s.clone()));
+            x += bw + hueco;
+        }
     }
     if p.dur().is_some() {
         v.push((Boton::Barra(0.0), barra(w, h), String::new()));
@@ -81,8 +85,15 @@ pub fn botones(a: &App) -> Vec<(Boton, Rect, String)> {
     v
 }
 
+// En un mosaico estrecho los controles del reproductor ocupan dos filas.
+const ANCHO_MANDOS: f32 = 940.0;
+
+fn base_mandos(w: f32, h: f32) -> f32 {
+    if w < ANCHO_MANDOS { h - 36.0 } else { h }
+}
+
 fn barra(w: f32, h: f32) -> Rect {
-    Rect::new(150.0, h - 58.0, w - 300.0, 12.0)
+    Rect::new(150.0, base_mandos(w, h) - 58.0, (w - 300.0).max(1.0), 12.0)
 }
 
 /// Botón que hay en un punto de la pantalla.
@@ -219,7 +230,7 @@ impl Hud {
         if let Some(p) = a.cine.as_ref().filter(|_| !a.ayuda) {
             self.cine(a, p, w, h, n1);
             self.pulsables(a, n1);
-            self.aviso(a, w, h, n1);
+            self.aviso(a, w, base_mandos(w, h), n1);
             return;
         }
         self.cabecera(a, c, w, n1);
@@ -510,7 +521,8 @@ impl Hud {
 
     /// Rótulos de vídeo doméstico alrededor de la pantalla gigante.
     fn cine(&self, a: &App, p: &Proyeccion, w: f32, h: f32, n1: Color) {
-        draw_rectangle(0.0, h - 66.0, w, 66.0, FONDO);
+        let base = base_mandos(w, h);
+        draw_rectangle(0.0, base - 66.0, w, h - base + 66.0, FONDO);
         let blanco = Color::new(0.95, 1.0, 1.0, 1.0);
         let parpadea = (a.tiempo * 2.0) as i32 % 2 == 0;
         let estado = match p {
@@ -543,9 +555,9 @@ impl Hud {
             return;
         }
         let r = barra(w, h);
-        self.texto(&reloj(p.tiempo), 26.0, h - 44.0, 28.0, blanco);
+        self.texto(&reloj(p.tiempo), 26.0, base - 44.0, 28.0, blanco);
         let Some(d) = p.dur() else { return };
-        self.texto(&reloj(d), w - 26.0 - self.ancho("00:00:00", 28.0), h - 44.0, 28.0, Color { a: 0.8, ..blanco });
+        self.texto(&reloj(d), w - 26.0 - self.ancho("00:00:00", 28.0), base - 44.0, 28.0, Color { a: 0.8, ..blanco });
         draw_rectangle(r.x, r.y, r.w, r.h, Color { a: 0.18, ..n1 });
         // A trocitos, como los medidores de la época.
         let n = (r.w / 10.0) as usize;
@@ -572,6 +584,7 @@ impl Hud {
         } else {
             "mundo.pie_suelto"
         });
+        let s = if self.ancho(s, 24.0) + 32.0 > w { tr("mundo.pie_corto") } else { s };
         draw_rectangle(0.0, h - 40.0, w, 40.0, FONDO);
         self.centrado(s, w * 0.5, h - 16.0, 24.0, Color { a: 0.8, ..n1 });
         if a.objetivo.is_some() && (a.tiempo * 3.0) as i32 % 3 != 0 {
@@ -599,7 +612,7 @@ impl Hud {
         draw_rectangle(x, y, bw, bh, FONDO); // doble fondo: que se lea bien
         self.marco(x, y, bw, bh, n1);
         let cursor = if (a.tiempo * 3.0) as i32 % 2 == 0 { "_" } else { " " };
-        let max = ((bw - 60.0) / (48.0 * self.av)) as usize - 1;
+        let max = (((bw - 60.0) / (48.0 * self.av)) as usize).saturating_sub(1);
         let n = b.texto.chars().count();
         let visto: String = b.texto.chars().skip(n.saturating_sub(max)).collect();
         self.texto(&format!("> {}{cursor}", mostrable(&visto)), x + 18.0, y + 48.0, 48.0, WHITE);

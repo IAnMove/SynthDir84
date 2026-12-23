@@ -32,6 +32,9 @@ static DISFRAZ: OnceLock<(Vec<Vec<char>>, String)> = OnceLock::new();
 /// Desde ahora el nombre de usuario sale en pantalla como un alias al azar.
 /// Devuelve el alias.
 pub fn ponerse_disfraz() -> &'static str {
+    if let Some((_, alias)) = DISFRAZ.get() {
+        return alias;
+    }
     let casa = std::env::home_dir().and_then(|c| Some(c.file_name()?.to_string_lossy().into_owned()));
     let entorno = ["USER", "LOGNAME", "USERNAME"].map(|v| std::env::var(v).ok());
     let reales = casa.into_iter().chain(entorno.into_iter().flatten()).map(|n| n.to_lowercase().chars().collect());

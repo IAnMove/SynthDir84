@@ -313,7 +313,7 @@ impl Render {
                 Estado::Bloqueada => ([1.0, 0.12, 0.10], 1.0),
                 Estado::Enlace => ([0.75, 0.75, 1.0], 2.0),
                 Estado::Central => (tema.neon1, 3.0),
-                Estado::Normal if azar % 3 == 0 => (tema.neon1b, 0.0),
+                Estado::Normal if azar.is_multiple_of(3) => (tema.neon1b, 0.0),
                 Estado::Normal => (tema.neon1, 0.0),
             };
             let col = [tono[0], tono[1], tono[2], azar as f32 / 255.0].map(|x| (x * 255.0) as u8);

@@ -87,7 +87,7 @@ impl Visor {
             agudos: 0.0,
             media: 0.0,
             estrellas: vec![],
-            azar: 0x2F6E_2B1,
+            azar: 0x02F6_E2B1,
             giro: 0.0,
             caratula: None,
         };
@@ -271,7 +271,7 @@ impl Visor {
             let (x0, y0) = (cx - w / 2, cy - h / 2);
             self.caja(x0 - 3 - late, y0 - 3 - late, w + 6 + late * 2, h + 6 + late * 2, n1);
             self.caja(x0 - 1, y0 - 1, w + 2, h + 2, [0.0; 3]);
-            for (i, p) in q.rgba.chunks_exact(4).enumerate() {
+            for (i, p) in q.rgba.as_chunks::<4>().0.iter().enumerate() {
                 let (x, y) = (i as i32 % w, i as i32 / w);
                 self.caja(x0 + x, y0 + y, 1, 1, [p[0], p[1], p[2]].map(|v| v as f32 / 255.0));
             }

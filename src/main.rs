@@ -67,6 +67,11 @@ fn args() -> Result<Args, String> {
 }
 
 fn leer_args() -> Result<Args, String> {
+    // También se pueden ver rutas en los errores de arranque y de traducción.
+    let anonimo = |v: &std::ffi::OsStr| matches!(v.to_str(), Some("--anonimo" | "--anónimo" | "--anonymous"));
+    if std::env::args_os().skip(1).any(|v| anonimo(&v)) {
+        letras::ponerse_disfraz();
+    }
     let mut a = Args {
         ruta: None,
         tema: 0,
@@ -99,12 +104,12 @@ fn leer_args() -> Result<Args, String> {
             "--tema" | "--theme" => a.tema = valor()?.parse().map_err(|_| mal("error.numero"))?,
             "--sin-intro" | "--no-intro" => a.intro = false,
             "--sin-crt" | "--no-crt" => a.crt = false,
-            "--anonimo" | "--anónimo" | "--anonymous" => a.anonimo = true,
+            _ if anonimo(&x) => a.anonimo = true,
             "--sin-musica" | "--sin-música" | "--no-music" => a.musica = false,
             "--sin-sonido" | "--no-sound" => a.sonido = false,
             "--raton-libre" | "--ratón-libre" | "--free-mouse" => a.raton_libre = true,
             "--volumen" | "--volume" => {
-                let v: f32 = valor()?.parse().map_err(|_| mal("error.numero"))?;
+                let v = valor()?.parse::<f32>().ok().filter(|v| v.is_finite()).ok_or_else(|| mal("error.numero"))?;
                 a.volumen = v.clamp(0.0, 100.0) / 100.0;
             }
             "--guion" | "--script" => a.guion = Some(valor()?),
@@ -112,6 +117,7 @@ fn leer_args() -> Result<Args, String> {
                 a.ventana = valor()?
                     .split_once('x')
                     .and_then(|(w, h)| Some((w.parse().ok()?, h.parse().ok()?)))
+                    .filter(|&(w, h)| w > 0 && h > 0)
                     .ok_or_else(|| mal("error.ventana"))?;
             }
             _ if op.starts_with("--") => return Err(mal("error.opcion")),
@@ -137,7 +143,7 @@ fn partida(r: Option<PathBuf>) -> Result<PathBuf, String> {
 /// Opciones y directorio de partida. Si algo está mal, aquí se acaba.
 fn inicio() -> (Args, PathBuf) {
     args().and_then(|a| Ok((a.clone(), partida(a.ruta)?))).unwrap_or_else(|e| {
-        eprintln!("synthdir84: {e}\n\n{}", uso());
+        eprintln!("synthdir84: {}\n\n{}", letras::disfrazar(&e), uso());
         std::process::exit(2);
     })
 }

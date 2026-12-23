@@ -84,12 +84,7 @@ fn girar(c: Rgb, grados: f32) -> Rgb {
     } else {
         4.0 + (c[0] - c[1]) / d
     };
-    let mut h = (h * 60.0 + grados).rem_euclid(360.0);
-    if h < 28.0 {
-        h = 28.0;
-    } else if h > 335.0 {
-        h = 335.0;
-    }
+    let h = (h * 60.0 + grados).rem_euclid(360.0).clamp(28.0, 335.0);
     let canal = |n: f32| {
         let k = (n + h / 60.0).rem_euclid(6.0);
         max - d * k.min(4.0 - k).clamp(0.0, 1.0)

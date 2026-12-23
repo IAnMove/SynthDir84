@@ -223,7 +223,7 @@ impl Cancion {
             let mut p = z.n(3) * 2;
             while p < 60 {
                 let largo = z.de(&[2, 2, 3, 4, 4, 6, 8]);
-                let fuerte = p % 8 == 0;
+                let fuerte = p.is_multiple_of(8);
                 if fuerte {
                     let a = c.acordes[p / 16 % 4 / 2] as i32;
                     g = [a, a + 2, a + 4, a + 7, a - 3].into_iter().min_by_key(|x| (x - g).abs()).unwrap();
@@ -521,7 +521,7 @@ impl Sinte {
         let semi = 15.0 / c.e.bpm;
         let acorde = c.acordes[compas / 2 % 4] as i32;
 
-        if self.paso % 32 == 0 {
+        if self.paso.is_multiple_of(32) {
             self.turno ^= 1;
             // Fundamental, quinta, tercera y novena o séptima, bien abiertas.
             let cima = if compas / 8 % 2 == 0 { 8 } else { 6 };
@@ -595,7 +595,7 @@ impl Sinte {
         self.falta -= dt * cinta;
         if self.falta <= 0.0 {
             // Un poco de cojera en las semicorcheas pares.
-            let cojera = if self.paso % 2 == 0 { 1.06 } else { 0.94 };
+            let cojera = if self.paso.is_multiple_of(2) { 1.06 } else { 0.94 };
             self.falta += 15.0 / self.c.e.bpm * cojera;
             self.compas();
         }
@@ -796,7 +796,7 @@ fn modem(t: f32, bl: f32) -> f32 {
     } else if t < 1.25 {
         s(2100.0)
     } else if t < 1.6 {
-        if (t * 75.0) as u32 % 2 == 0 { s(1180.0) } else { s(980.0) }
+        if ((t * 75.0) as u32).is_multiple_of(2) { s(1180.0) } else { s(980.0) }
     } else if t < 1.75 {
         (s(1375.0) + s(2002.0)) * 0.5
     } else if t < 1.9 {

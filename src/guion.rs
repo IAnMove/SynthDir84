@@ -6,6 +6,7 @@
 
 use crate::app::App;
 use crate::ciudad::Sel;
+use crate::letras::disfrazar;
 use macroquad::prelude::*;
 use std::collections::VecDeque;
 use std::time::Instant;
@@ -75,7 +76,7 @@ impl Guion {
             "espera" => self.espera = arg.parse().expect("espera N"),
             "foto" => {
                 get_screen_data().export_png(arg);
-                println!("FOTO {arg}");
+                println!("FOTO {}", disfrazar(arg));
             }
             "volver" => a.volver(),
             "estilo" => a.cambiar_estilo(),
@@ -108,18 +109,19 @@ impl Guion {
             "ir" => {
                 let c = a.ciudad.as_ref().expect("no hay ciudad");
                 let s = c.localizar(&c.ruta.join(arg));
-                assert!(s != Sel::Nada, "guion: no veo {arg:?}");
+                assert!(s != Sel::Nada, "guion: no veo {:?}", disfrazar(arg));
                 a.elegir(s);
             }
             "estado" => {
                 let c = a.ciudad.as_ref().expect("no hay ciudad");
-                println!("ESTADO {} | {:?} | {:?}", c.ruta.display(), c.ruta_de(a.sel), a.aviso.as_ref().map(|x| &x.texto));
+                let estado = format!("{} | {:?} | {:?}", c.ruta.display(), c.ruta_de(a.sel), a.aviso.as_ref().map(|x| &x.texto));
+                println!("ESTADO {}", disfrazar(&estado));
                 if let Some(p) = &a.cine {
                     println!("PULSO {:.2}", p.pulso());
-                    println!("CINE {:?} | {:.2} s | pausa {} | fin {} | {:?}", p.ruta, p.tiempo, p.pausa, p.fin, p.ficha);
+                    println!("CINE {:?} | {:.2} s | pausa {} | fin {} | {:?}", disfrazar(&p.ruta.to_string_lossy()), p.tiempo, p.pausa, p.fin, p.ficha);
                 }
             }
-            x => panic!("guion: orden desconocida {x:?}"),
+            x => panic!("guion: orden desconocida {:?}", disfrazar(x)),
         }
         self.ordenes.pop_front();
     }
@@ -148,6 +150,6 @@ fn volcar_musica(dim: usize, semilla: u32, segundos: u32, archivo: &str) {
         m.llenar(&mut buf, Default::default());
         w.extend(buf.iter().flatten().flat_map(|x| ((x * 32_767.0) as i16).to_le_bytes()));
     }
-    println!("MUSICA {archivo}: {:.1} veces más rápido que el tiempo real", segundos as f32 / t0.elapsed().as_secs_f32());
+    println!("MUSICA {}: {:.1} veces más rápido que el tiempo real", disfrazar(archivo), segundos as f32 / t0.elapsed().as_secs_f32());
     std::fs::write(archivo, w).expect("no puedo escribir el wav");
 }

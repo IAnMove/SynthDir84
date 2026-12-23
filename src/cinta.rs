@@ -114,7 +114,12 @@ impl Cinta {
     }
 
     pub fn imagen(ruta: PathBuf) -> Cinta {
-        Cinta::con(move |tx, p| foto(&ruta, tx).or_else(|_| foto_rara(&ruta, MAX_FOTO, tx, p)))
+        Cinta::con(move |tx, p| match foto(&ruta, tx) {
+            Ok(()) => Ok(()),
+            // No volver a intentar con ffmpeg una foto que excede el límite.
+            Err(image::ImageError::Limits(_)) => Err(tr("fallo.fotograma").into()),
+            Err(_) => foto_rara(&ruta, MAX_FOTO, tx, p),
+        })
     }
 
     /// `ritmo`: muestras por segundo de la tarjeta de sonido, si la hay.
@@ -234,7 +239,7 @@ fn audio(ruta: &Path, desde: f32, p: &Procesos, s: &Pista) -> Result<(), String>
         }
         let justo = hay - hay % 8;
         m.clear();
-        m.extend(buf[..justo].chunks_exact(8).map(|b| {
+        m.extend(buf[..justo].as_chunks::<8>().0.iter().map(|b| {
             [f32::from_le_bytes([b[0], b[1], b[2], b[3]]), f32::from_le_bytes([b[4], b[5], b[6], b[7]])]
         }));
         buf.copy_within(justo..hay, 0);
@@ -283,33 +288,48 @@ fn a_cuadro(i: DynamicImage, max: u32, t: f32) -> Cuadro {
     Cuadro { t, ancho: i.width(), alto: i.height(), rgba: i.into_raw() }
 }
 
-fn foto(ruta: &Path, tx: &SyncSender<Suceso>) -> Result<(), String> {
-    let mal = |e: image::ImageError| e.to_string();
-    let abrir = || File::open(ruta).map(BufReader::new).map_err(|e| e.to_string());
-    let r = ImageReader::new(abrir()?).with_guessed_format().map_err(|e| e.to_string())?;
-    let formato = r.format();
-    let mut d = r.into_decoder().map_err(mal)?;
-    // Los móviles guardan la foto tumbada y una nota de cómo girarla.
-    let giro = d.orientation().unwrap_or(image::metadata::Orientation::NoTransforms);
+fn limites_foto() -> image::Limits {
     let mut lim = image::Limits::default();
     lim.max_alloc = Some(1 << 30);
-    d.set_limits(lim).map_err(mal)?;
-    let mut i = DynamicImage::from_decoder(d).map_err(mal)?;
+    lim
+}
+
+fn limitar_foto(d: &mut impl ImageDecoder) -> image::ImageResult<()> {
+    // from_decoder, a diferencia de ImageReader::decode, no descuenta los píxeles de salida.
+    let mut lim = limites_foto();
+    lim.reserve(d.total_bytes())?;
+    d.set_limits(lim)
+}
+
+fn foto(ruta: &Path, tx: &SyncSender<Suceso>) -> image::ImageResult<()> {
+    // Si la cabecera no identifica el formato (TGA), conservar la extensión.
+    let mut r = ImageReader::open(ruta)?.with_guessed_format()?;
+    r.limits(limites_foto());
+    let formato = r.format();
+    let mut d = r.into_decoder()?;
+    limitar_foto(&mut d)?;
+    // Los móviles guardan la foto tumbada y una nota de cómo girarla.
+    let giro = d.orientation().unwrap_or(image::metadata::Orientation::NoTransforms);
+    let mut i = DynamicImage::from_decoder(d)?;
     i.apply_orientation(giro);
     let _ = tx.send(Suceso::Cuadro(a_cuadro(i, MAX_FOTO, 0.0)));
 
     // ¿Se mueve? Los GIF y WebP animados dan vueltas hasta que cierren.
+    let abrir = || File::open(ruta).map(BufReader::new);
     let mut t = 0.0;
     loop {
         let fotogramas = match formato {
             Some(image::ImageFormat::Gif) => {
-                image::codecs::gif::GifDecoder::new(abrir()?).map_err(mal)?.into_frames()
+                let mut g = image::codecs::gif::GifDecoder::new(abrir()?)?;
+                g.set_limits(limites_foto())?; // El iterador ya descuenta los fotogramas.
+                g.into_frames()
             }
             Some(image::ImageFormat::WebP) => {
-                let w = image::codecs::webp::WebPDecoder::new(abrir()?).map_err(mal)?;
+                let mut w = image::codecs::webp::WebPDecoder::new(abrir()?)?;
                 if !w.has_animation() {
                     return Ok(());
                 }
+                limitar_foto(&mut w)?;
                 w.into_frames()
             }
             _ => return Ok(()),
@@ -349,6 +369,30 @@ fn foto_rara(ruta: &Path, max: u32, tx: &SyncSender<Suceso>, p: &Procesos) -> Re
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // TGA sin comprimir de 1x1, con un píxel BGR.
+    const TGA: [u8; 21] = [0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 24, 0, 10, 20, 30];
+
+    #[test]
+    fn tga_sin_ffmpeg() {
+        use std::io::Write;
+        let ruta = std::env::temp_dir().join(format!("synthdir84-{}.tga", std::process::id()));
+        File::create_new(&ruta).unwrap().write_all(&TGA).unwrap();
+        let (tx, rx) = sync_channel(1);
+        let leida = foto(&ruta, &tx);
+        std::fs::remove_file(ruta).unwrap();
+        leida.unwrap();
+        let Suceso::Cuadro(q) = rx.try_recv().unwrap() else { panic!("falta el píxel") };
+        assert_eq!(q.rgba, [30, 20, 10, 255]);
+    }
+
+    #[test]
+    fn rechaza_fotos_gigantes_antes_de_reservar_los_pixeles() {
+        let mut cabecera = TGA;
+        cabecera[12..16].fill(255); // 65535 x 65535
+        let mut d = image::codecs::tga::TgaDecoder::new(&cabecera[..]).unwrap();
+        assert!(matches!(limitar_foto(&mut d), Err(image::ImageError::Limits(_))));
+    }
 
     #[test]
     fn ficha_de_ffprobe() {

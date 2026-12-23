@@ -73,7 +73,9 @@ pub fn proyectable(ruta: &Path, clase: Clase) -> Option<Clase> {
         Clase::Enlace => Clase::de_nombre(ruta.canonicalize().ok()?.file_name()?),
         c => c,
     };
-    matches!(c, Clase::Imagen | Clase::Video | Clase::Audio).then_some(c)
+    // También al pasar a la siguiente: una extensión no garantiza que siga
+    // siendo un archivo normal. Evitamos consultar el disco para las demás clases.
+    (matches!(c, Clase::Imagen | Clase::Video | Clase::Audio) && ruta.is_file()).then_some(c)
 }
 
 impl Proyeccion {
@@ -237,6 +239,9 @@ impl Proyeccion {
             if *calma <= 0.0 {
                 let t = *t;
                 self.salto = None;
+                if !self.ruta.is_file() {
+                    return Err(crate::idioma::tr("aviso.ya_no_esta").into());
+                }
                 self.cortar(t);
             }
             return Ok(());

@@ -4,7 +4,7 @@ use crate::cine::{proyectable, Proyeccion, ESTILOS};
 use crate::ciudad::{Ciudad, Estado, Sel};
 use crate::escaner::{padre, plegar, Clase, Escaner, Foto, Hallazgo, Mensaje, Vista};
 use crate::hud::Boton;
-use crate::letras::mostrable;
+use crate::letras::{disfrazar, mostrable};
 use crate::render::{curvar, Costura, Efectos, Modo, Ojo, Plato};
 use crate::sinte::Efecto;
 use crate::sonido::{Orden, Pista, Sonido};
@@ -259,11 +259,12 @@ impl App {
     pub fn en_reposo(&self) -> bool {
         matches!(self.fase, Fase::Ciudad)
             && self.vuelo.is_none()
+            && self.salto.is_none()
             && self.transito.is_none()
             && self.cine.as_ref().is_none_or(|p| !p.cargando() && !p.cerrando)
             && self.nace > DUR_NACER
             && self.objetivo.is_none()
-            && (self.busqueda.is_none() || self.indice_listo)
+            && self.busqueda.as_ref().is_none_or(|b| self.indice_listo && !b.sucia)
     }
 
     pub fn volando(&self) -> bool {
@@ -428,7 +429,9 @@ impl App {
                 Clase::Enlace if ruta.is_dir() => self.entrar(ruta),
                 k => match proyectable(&ruta, k) {
                     Some(k) => self.proyectar(t, i, ruta, k),
-                    None => self.abrir(&ruta),
+                    None => {
+                        self.abrir(&ruta);
+                    }
                 },
             },
         }
@@ -566,8 +569,9 @@ impl App {
                 Err(e) => {
                     let r = p.ruta.clone();
                     self.elegir(self.sel);
-                    self.abrir(&r);
-                    self.avisar(con("aviso.abro_fuera", &[("motivo", &e)]), false);
+                    if self.abrir(&r) {
+                        self.avisar(con("aviso.abro_fuera", &[("motivo", &e)]), false);
+                    }
                 }
                 Ok(()) if p.cerrando && p.abre <= 0.0 => {
                     // Solo si seguimos en la butaca: puede haberse ido volando.
@@ -587,21 +591,35 @@ impl App {
         }
     }
 
-    fn abrir(&mut self, ruta: &Path) {
+    /// La foto de la ciudad puede estar desactualizada. Comprobamos también
+    /// el destino de los enlaces antes de pasárselo a otra aplicación.
+    fn abrir(&mut self, ruta: &Path) -> bool {
+        let aviso = match ruta.metadata() {
+            Ok(m) if m.is_file() => return self.lanzar(ruta),
+            Ok(m) if !m.is_dir() => tr("aviso.especial"),
+            Err(_) if ruta.is_symlink() => tr("aviso.enlace_roto"),
+            _ => tr("aviso.ya_no_esta"),
+        };
+        self.avisar(aviso, true);
+        false
+    }
+
+    fn lanzar(&mut self, ruta: &Path) -> bool {
         // Que un doble clic nervioso no lo abra dos veces.
         if self.abierto.is_some_and(|t| t.elapsed().as_secs_f32() < 0.8) {
-            return;
+            return false;
         }
         self.abierto = Some(Instant::now());
         let nombre = crate::ciudad::nombre_de(ruta);
         if self.simulado {
-            println!("ABRIR {}", ruta.display());
+            println!("ABRIR {}", disfrazar(&ruta.to_string_lossy()));
         } else if let Err(e) = open::that_detached(ruta) {
             self.avisar(con("aviso.no_se_pudo", &[("motivo", &e)]), true);
-            return;
+            return false;
         }
         self.fogonazo = 0.25;
         self.avisar(con("aviso.descargando", &[("nombre", &nombre)]), false);
+        true
     }
 
     /// Abre el directorio en el explorador aburrido de toda la vida.
@@ -612,7 +630,11 @@ impl App {
             Sel::Ventana(t, _) => c.torres[t].ruta.clone(),
             Sel::Nada => c.ruta.clone(),
         };
-        self.abrir(&ruta);
+        if ruta.is_dir() {
+            self.lanzar(&ruta);
+        } else {
+            self.avisar(tr("aviso.ya_no_esta"), true);
+        }
     }
 
     /// Zambullida contra la fachada y salto a la ciudad de dentro.
@@ -1255,6 +1277,10 @@ impl App {
         }
         if !botones.iter().any(|&b| is_mouse_button_down(b)) {
             self.arrastre = None;
+            if hecho <= 6.0 && is_mouse_button_released(MouseButton::Right) {
+                self.ultimo_clic = None;
+                return self.volver();
+            }
             if hecho <= 6.0 && is_mouse_button_released(MouseButton::Left) {
                 // Fuera de la pantalla es apagarla, aunque pinche dos veces: que
                 // un clic nervioso no acabe abriendo el archivo fuera.
@@ -1291,7 +1317,7 @@ impl App {
     pub fn doble_clic(&mut self) -> bool {
         let Some(c) = &self.ciudad else { return false };
         let (Some(e), Some(ruta)) = (c.entrada(self.sel), c.ruta_de(self.sel)) else { return false };
-        if matches!(e.clase, Clase::Carpeta | Clase::Roto | Clase::Especial) || ruta.is_dir() {
+        if matches!(e.clase, Clase::Carpeta | Clase::Roto | Clase::Especial) || !ruta.is_file() {
             return false;
         }
         self.apagar();
@@ -1547,6 +1573,68 @@ mod tests {
         assert!(a.es_doble(None) && a.es_doble(Some(Vec2::ZERO)));
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn no_abrimos_dispositivos_ni_archivos_desaparecidos() {
+        use std::{fs, os::unix::fs::symlink};
+
+        let dir = std::env::temp_dir().join(format!("s84-test-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let foto = dir.join("foto.png");
+        let enlace = dir.join("1");
+        fs::write(&foto, []).unwrap();
+        symlink(&foto, &enlace).unwrap();
+        let mut a = con_ciudad(3);
+        let torre = &mut a.ciudad.as_mut().unwrap().torres[0];
+        torre.ruta = dir.clone();
+        torre.entradas[1].clase = Clase::Enlace;
+        torre.entradas[2] = Entrada { nombre: "foto.png".into(), clase: Clase::Imagen, mtime: None };
+        assert_eq!(proyectable(&enlace, Clase::Enlace), Some(Clase::Imagen));
+        a.sel = Sel::Ventana(0, 1);
+        assert!(a.doble_clic() && a.abierto.take().is_some());
+
+        // Desde que se hizo el plano, la foto ha pasado a apuntar a un dispositivo.
+        fs::remove_file(&foto).unwrap();
+        symlink("/dev/null", &foto).unwrap();
+        for i in [1, 2] {
+            a.sel = Sel::Ventana(0, i);
+            assert!(!a.doble_clic());
+            a.activar();
+            assert!(a.abierto.is_none() && a.cine.is_none());
+            assert_eq!(a.aviso.as_ref().unwrap().texto, tr("aviso.especial"));
+        }
+        a.sel = Sel::Ventana(0, 0);
+        a.otro(1);
+        assert_eq!(a.sel, Sel::Ventana(0, 0));
+        assert!(a.cine.is_none());
+
+        fs::remove_file(&foto).unwrap();
+        for (i, mensaje) in [(1, tr("aviso.enlace_roto")), (2, tr("aviso.ya_no_esta"))] {
+            a.sel = Sel::Ventana(0, i);
+            assert!(!a.doble_clic());
+            a.activar();
+            assert!(a.abierto.is_none() && a.cine.is_none());
+            assert_eq!(a.aviso.as_ref().unwrap().texto, mensaje);
+        }
+        fs::remove_file(enlace).unwrap();
+        fs::remove_dir(dir).unwrap();
+    }
+
+    #[test]
+    fn el_guion_espera_al_filtro_y_al_salto_al_padre() {
+        let mut a = con_ciudad(1);
+        a.nace = DUR_NACER + 1.0;
+        assert!(a.en_reposo());
+        a.busqueda = Some(Busqueda { sucia: true, ..Default::default() });
+        a.indice_listo = true;
+        assert!(!a.en_reposo());
+        a.filtrar(1.0);
+        assert!(a.en_reposo());
+        a.subir();
+        a.vuelo = None; // El vuelo acaba antes de cruzar el agujero.
+        assert!(!a.en_reposo());
+    }
+
     /// Irse con el rastreo a medias y volver no puede dejarlo colgado.
     #[test]
     fn el_rastreo_cortado_se_repite_al_volver() {
@@ -1586,7 +1674,8 @@ mod tests {
             .to_vec();
         a.busqueda = Some(Busqueda { refresco: 0.2, ..Default::default() });
         a.confirmar_busqueda();
-        assert!(a.busqueda.is_some() && a.aviso.as_ref().unwrap().texto.starts_with("AÚN"));
+        assert!(a.busqueda.is_some());
+        assert_eq!(a.aviso.as_ref().unwrap().texto, tr("aviso.aun_rastreando"));
         "dos".chars().for_each(|c| a.teclear(c));
         a.confirmar_busqueda();
         assert_eq!(a.sel, Sel::Ventana(0, 1));

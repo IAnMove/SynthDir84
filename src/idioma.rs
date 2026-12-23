@@ -37,7 +37,7 @@ pub fn poner(cual: &str) -> Result<(), String> {
         let s = std::fs::read_to_string(cual).map_err(|e| format!("{cual}: {e}"))?;
         let mut mio = leer(&s);
         for q in revisar(&mio) {
-            eprintln!("{cual}: {q}");
+            eprintln!("{}", crate::letras::disfrazar(&format!("{cual}: {q}")));
         }
         mio.retain(|k, v| k != "ficha.fecha" || fecha_valida(v));
         let codigo = std::path::Path::new(cual).file_stem().unwrap_or_default().to_string_lossy().into();
