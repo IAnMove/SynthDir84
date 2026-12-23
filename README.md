@@ -4,15 +4,53 @@ Un explorador de archivos como los que salían en las películas de los 80 y 90:
 los directorios son edificios de neón, cada archivo es una ventana iluminada y
 buscar algo consiste en ir volando hasta ello. Solo por los jajas.
 
+![Una ciudad de prueba en SynthDir84, con las carpetas iluminadas bajo el sol de la paleta Miami](docs/ciudad.png)
+
+**Explorar es de solo lectura.** SynthDir84 no borra, mueve ni renombra tus archivos.
+Al abrirlos fuera, te los muestra la aplicación que tengas asociada. Si usas
+`--guion`, las órdenes `foto` y `musica` sí escriben en la ruta de salida indicada
+y pueden sobrescribirla.
+
+## Plugin para Omarchy
+
+Probado en Omarchy 4.6.1 con Hyprland, XWayland y OpenGL. Para compilar hacen
+falta Rust con Cargo, un enlazador, `pkgconf` y `alsa-lib`. Si te faltan, puedes
+instalarlos con `omarchy pkg add rust base-devel pkgconf alsa-lib`. Para vídeos y
+música instala también `ffmpeg`.
+
+```bash
+omarchy plugin add https://github.com/IAnMove/SynthDir84.git --enable
 ```
-cargo run --release              # tu carpeta personal
-cargo run --release -- /usr      # cualquier otra
+
+Busca **la carpeta en la barra**. El clic izquierdo abre tu carpeta personal en 3D.
+El clic derecho la abre en [modo anónimo](#grabar-la-pantalla-sin-contar-quién-eres).
+El widget sigue el idioma de Omarchy, con español e inglés disponibles.
+Folio y los atajos que ya uses se mantienen. Pulsa **Esc** para soltar el ratón,
+**F11** para ver la ciudad a pantalla completa y **Ctrl+Q** para salir.
+
+El primer clic descarga las dependencias de Cargo que falten y compila en segundo
+plano. Puede tardar unos minutos. Al volver a abrirlo, Cargo reutiliza lo compilado
+y recoge los cambios de las actualizaciones. Si hay un error de compilación,
+consulta `${XDG_CACHE_HOME:-$HOME/.cache}/synthdir84/build.log`.
+
+| Acción | Comando |
+|---|---|
+| Actualizar | `omarchy plugin update io.github.ianmove.synthdir84` |
+| Ocultar | `omarchy plugin disable io.github.ianmove.synthdir84` |
+| Volver a mostrar | `omarchy plugin enable io.github.ianmove.synthdir84` |
+| Desinstalar | `omarchy plugin remove io.github.ianmove.synthdir84` |
+
+Al quitar el plugin se conserva la caché de
+compilación en `${XDG_CACHE_HOME:-$HOME/.cache}/synthdir84/`.
+
+## Ejecutarlo sin Omarchy
+
+```
+cargo run --release --locked              # tu carpeta personal
+cargo run --release --locked -- /usr      # cualquier otra
 ```
 
 El resultado es un único ejecutable (`target/release/synthdir84`) sin archivos sueltos.
-
-**Solo lee.** No borra, mueve ni renombra nada; lo más que hace es abrir un
-archivo con el programa que tengas asociado.
 
 ## Grabar la pantalla sin contar quién eres
 
@@ -24,7 +62,7 @@ Tu nombre de usuario sale como un alias al azar, distinto cada vez, en todos los
 textos del programa: rutas, edificios, búsquedas, enlaces y el contenido que se
 ve de los archivos. Se averigua al arrancar, no está escrito en ningún sitio.
 Solo tapa ese nombre: el resto de carpetas y archivos se ven como se llaman, y
-las fotos y los vídeos, tal cual.
+las fotos y los vídeos, tal cual. Las aplicaciones externas no heredan el alias.
 
 ## Fotos, vídeos y música
 
@@ -120,7 +158,7 @@ Opciones de arranque: `synthdir84 --help`.
 
 Hace falta [Rust](https://rustup.rs) y una gráfica con OpenGL.
 
-- **Linux**: `cargo build --release`. Para el sonido hace falta el paquete de desarrollo de
+- **Linux**: `cargo build --release --locked` con X11 o XWayland. Para el sonido hace falta el paquete de desarrollo de
   ALSA: `libasound2-dev` en Debian y Ubuntu, `alsa-lib-devel` en Fedora.
 - **Windows**: `cargo build --release` con las Build Tools de Visual Studio.
   Por encima de `C:\` está la ciudad de las unidades de disco.
@@ -146,8 +184,24 @@ Probado de verdad solo en Linux. En Windows y macOS el código pasa
 | `app.rs`, `hud.rs` | controles, saltos entre ciudades, interfaz |
 | `guion.rs` | manejo automático para pruebas y capturas |
 
-`cargo test` comprueba, entre otras cosas, que el piloto automático no atraviesa
-ningún edificio y que los enlaces en bucle no cuelgan el rastreo.
+## Pruebas
+
+`cargo test --locked` comprueba, entre otras cosas, que el piloto automático no
+atraviesa ningún edificio y que los enlaces en bucle no cuelgan el rastreo.
+Para la prueba adicional de sincronización usa un vídeo con sonido de al menos
+diez segundos y una tarjeta de sonido disponible. La prueba pone el volumen a cero.
+
+```bash
+VIDEO=/ruta/al/video.mp4 cargo test --release --locked -- --ignored --nocapture sincronia
+```
+
+En Omarchy, `bash tests/omarchy.sh` valida el manifiesto y simula los clics en
+Quickshell sin tocar la barra. `omarchy agent look plugin .` muestra una vista
+previa con el tema actual.
+
+## Licencias
+
+Código de SynthDir84 y plugin de Omarchy bajo [licencia MIT](LICENSE).
 
 Fuente: [VT323](https://fonts.google.com/specimen/VT323), de Peter Hull, con licencia
 SIL OFL (`assets/VT323-OFL.txt`).

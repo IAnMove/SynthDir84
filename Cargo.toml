@@ -3,6 +3,8 @@ name = "synthdir84"
 version = "2.0.0"
 edition = "2021"
 description = "Explorador de archivos 3D como los imaginaba el cine de los 80 y 90"
+license = "MIT"
+repository = "https://github.com/IAnMove/SynthDir84"
 
 [dependencies]
 macroquad = { version = "0.4.16", default-features = false }

@@ -1,0 +1,8 @@
+{
+  "tooltip": "SynthDir84 · Open home in 3D\nRight-click for anonymous mode",
+  "building": "Building the 3D explorer. The first launch may take a few minutes.",
+  "missing": "Install Rust and Cargo to build SynthDir84.",
+  "failed": "Build failed. Check the build.log file in the synthdir84 cache.",
+  "cache": "Could not write to the SynthDir84 cache.",
+  "display": "SynthDir84 needs XWayland or X11 to open a window."
+}

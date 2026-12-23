@@ -1,0 +1,8 @@
+{
+  "tooltip": "SynthDir84 · Abrir tu carpeta personal en 3D\nClic derecho para el modo anónimo",
+  "building": "Compilando el explorador 3D. La primera vez puede tardar unos minutos.",
+  "missing": "Instala Rust y Cargo para compilar SynthDir84.",
+  "failed": "Ha fallado la compilación. Consulta el archivo build.log en la caché de synthdir84.",
+  "cache": "No se ha podido escribir en la caché de SynthDir84.",
+  "display": "SynthDir84 necesita XWayland o X11 para abrir la ventana."
+}
