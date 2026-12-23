@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="tab" x2="0" y2="1">
+      <stop stop-color="#ff79de"/>
+      <stop offset="1" stop-color="#9b40ff"/>
+    </linearGradient>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#151245"/>
+      <stop offset=".57" stop-color="#592066"/>
+      <stop offset="1" stop-color="#1b1257"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fff68a"/>
+      <stop offset=".46" stop-color="#ff975b"/>
+      <stop offset="1" stop-color="#ff2da8"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#tab)" d="M4 94V24Q4 12 16 12h28q6 0 10 5l8 9h48q12 0 12 12v56z"/>
+  <rect x="4" y="34" width="120" height="82" rx="13" fill="url(#sky)"/>
+  <circle cx="64" cy="73" r="29" fill="url(#sun)"/>
+  <path stroke="#421952" stroke-width="4" d="M34 65h60M34 74h60M34 83h60"/>
+  <path fill="#130f39" d="M6 57h18v14h9V54h11v26h8v9h24V78h8V60h12v13h9V52h17v51q0 11-11 11H17q-11 0-11-11z"/>
+  <path fill="#ff68de" d="M15 66h4v5h-4zm0 10h4v5h-4zm22-16h4v5h-4zm0 10h4v5h-4zm51-4h4v5h-4zm22-8h5v5h-5zm0 11h5v5h-5zm0 11h5v5h-5z"/>
+  <path fill="none" stroke="#38eeff" stroke-width="3" d="M6 90h116M7 100h114M35 114l22-24m14 0 22 24m-29-24v24"/>
+  <rect x="4" y="34" width="120" height="82" rx="13" fill="none" stroke="#60fbff" stroke-width="7"/>
+</svg>

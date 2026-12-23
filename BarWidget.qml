@@ -15,7 +15,11 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: "󰉋" // nf-md-folder
+    iconComponent: Image {
+      source: Qt.resolvedUrl("assets/synthdir84.svg")
+      sourceSize: Qt.size(64, 64)
+      mipmap: true
+    }
     tooltipText: strings.t("tooltip").replace(/[<>]/g, "")
     pressFeedbackButtons: Qt.LeftButton | Qt.RightButton
     onPressed: function(mouseButton) {

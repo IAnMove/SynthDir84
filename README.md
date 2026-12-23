@@ -22,9 +22,12 @@ música instala también `ffmpeg`.
 omarchy plugin add https://github.com/IAnMove/SynthDir84.git --enable
 ```
 
-Busca **la carpeta en la barra**. El clic izquierdo abre tu carpeta personal en 3D.
-El clic derecho la abre en [modo anónimo](#grabar-la-pantalla-sin-contar-quién-eres).
-El widget sigue el idioma de Omarchy, con español e inglés disponibles.
+Al activar el plugin, Omarchy añade **SynthDir84** al buscador y a la lista de
+aplicaciones. Pulsa **Super + Espacio** y escribe `synth` o `explorador`.
+También puedes pinchar en la **carpeta de neón con un sol** de la barra. El clic
+izquierdo abre tu carpeta personal en 3D y el derecho la abre en
+[modo anónimo](#grabar-la-pantalla-sin-contar-quién-eres).
+Ambos accesos siguen el idioma de Omarchy, con español e inglés disponibles.
 Folio y los atajos que ya uses se mantienen. Pulsa **Esc** para soltar el ratón,
 **F11** para ver la ciudad a pantalla completa y **Ctrl+Q** para salir.
 
@@ -36,9 +39,18 @@ consulta `${XDG_CACHE_HOME:-$HOME/.cache}/synthdir84/build.log`.
 | Acción | Comando |
 |---|---|
 | Actualizar | `omarchy plugin update io.github.ianmove.synthdir84` |
-| Ocultar | `omarchy plugin disable io.github.ianmove.synthdir84` |
-| Volver a mostrar | `omarchy plugin enable io.github.ianmove.synthdir84` |
-| Desinstalar | `omarchy plugin remove io.github.ianmove.synthdir84` |
+| Ocultar el botón de la barra | `omarchy plugin disable io.github.ianmove.synthdir84` |
+| Volver a mostrar el botón | `omarchy plugin enable io.github.ianmove.synthdir84` |
+
+El acceso del buscador se guarda en
+`${XDG_DATA_HOME:-$HOME/.local/share}/applications/synthdir84.desktop`.
+Se mantiene si ocultas el botón. Para desinstalar ambos, quita primero el
+acceso del buscador y después el plugin.
+
+```bash
+bash ~/.config/omarchy/plugins/io.github.ianmove.synthdir84/desktop.sh --remove
+omarchy plugin remove io.github.ianmove.synthdir84
+```
 
 Al quitar el plugin se conserva la caché de
 compilación en `${XDG_CACHE_HOME:-$HOME/.cache}/synthdir84/`.

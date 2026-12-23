@@ -7,14 +7,19 @@ cache=${XDG_CACHE_HOME:-"$HOME/.cache"}/synthdir84
 bin=$cache/target/release/synthdir84
 case ${1:-} in
   es|en) lang=$1; shift ;;
-  *) lang=en ;;
+  *)
+    # El menú de aplicaciones abre el lanzador sin pasar por el widget.
+    case "$(omarchy language 2>/dev/null || true)" in
+      es|es-*) lang=es ;;
+      *) lang=en ;;
+    esac ;;
 esac
 
 avisar() {
   local mensaje
   mensaje=$(jq -r --arg clave "$1" '.[$clave] | gsub("[<>]"; "")' "$dir/i18n/$lang.json")
   printf 'SynthDir84: %s\n' "$mensaje" >&2
-  notify-send --app-name=SynthDir84 --icon=folder SynthDir84 "$mensaje" || true
+  notify-send --app-name=SynthDir84 --icon="$dir/assets/synthdir84.svg" SynthDir84 "$mensaje" || true
 }
 
 if [[ -z ${DISPLAY:-} && ${1:-} != --help ]]; then
